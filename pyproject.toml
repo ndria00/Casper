@@ -1,6 +1,6 @@
 [project]
 name = "casper"
-version = "0.1.0"
+version = "0.1.1"
 authors = [{ name = "Andrea Cuteri", email = "andrea.cuteri@unical.it" }]
 description = "A CEGAR-based solver for ASP(Q)"
 readme = "README.md"

@@ -134,7 +134,7 @@ class ReductRewriter(clingo.ast.Transformer):
             for cond in elem.condition:
                 if not cond.atom.ast_type == clingo.ast.ASTType.Comparison:
                     symb_atom = cond.atom.symbol
-                    if symb_atom.name in self.original_programs_list[0].head_predicates:
+                    if symb_atom.name in self.to_rewrite_predicates:
                         new_term = self.create_substitution(node.location, symb_atom.name, symb_atom.arguments, True)
                         new_atom = clingo.ast.SymbolicAtom(new_term)
                         new_literal = clingo.ast.Literal(cond.location, cond.sign, new_atom)
@@ -264,6 +264,8 @@ class ReductRewriter(clingo.ast.Transformer):
                                 symb_atom = cond.atom.symbol
                                 if symb_atom.name in self.original_programs_list[0].head_predicates:
                                     self.create_substitution_and_add(node.location, symb_atom.name, symb_atom.arguments, cond.sign , new_body)
+                                else:
+                                    new_body.append(cond)
                             else:
                                 new_body.append(cond)
 
