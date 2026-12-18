@@ -139,6 +139,8 @@ class ReductRewriter(clingo.ast.Transformer):
                         new_atom = clingo.ast.SymbolicAtom(new_term)
                         new_literal = clingo.ast.Literal(cond.location, cond.sign, new_atom)
                         new_body.append(new_literal)
+                    else:
+                        new_body.append(cond)
                 else:
                     new_body.append(cond)
             new_element = clingo.ast.ConditionalLiteral(node.location, new_head_pos, new_body)
@@ -183,13 +185,19 @@ class ReductRewriter(clingo.ast.Transformer):
                             new_condition = []
                             for condition in el.condition:
                                 if condition.ast_type == clingo.ast.ASTType.Literal:
-                                    if not condition.atom is None:
-                                        if not condition.atom.ast_type == clingo.ast.ASTType.Comparison and condition.atom.symbol.name in self.original_programs_list[0].head_predicates:
+                                    if self.parsing_first_program:
+                                        if condition.atom.symbol.name in self.to_rewrite_predicates:
                                             self.create_substitution_and_add(node.location, condition.atom.symbol.name, condition.atom.symbol.arguments, condition.sign, new_condition)
                                         else:
                                             new_condition.append(condition)
                                     else:
-                                        raise Exception("body atom is None")
+                                        if condition.atom.symbol.name in self.to_rewrite_predicates:
+                                            new_term = self.create_substitution(node.location, condition.atom.symbol.name, condition.atom.symbol.arguments, True)
+                                            new_atom = clingo.ast.SymbolicAtom(new_term)
+                                            new_literal = clingo.ast.Literal(node.location, condition.sign, new_atom)
+                                            new_condition.append(new_literal)
+                                        else:
+                                            new_condition.append(condition)
                                 else:
                                     new_condition.append(condition)
                             new_element = clingo.ast.BodyAggregateElement(el.terms, new_condition)
